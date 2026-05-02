@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthSync | Laboratory HIS</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --primary-green: #2e7d32; --light-green: #e8f5e9; --dark-green: #1b5e20; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; background: #f4f7f6; }
+        
+        /* Sidebar & Navigation */
+        #sidebar { width: 250px; background: var(--dark-green); color: white; height: 100vh; padding: 20px; }
+        .nav-btn { width: 100%; padding: 12px; margin: 5px 0; background: none; border: none; color: white; text-align: left; cursor: pointer; border-radius: 4px; }
+        .nav-btn:hover { background: var(--primary-green); }
+
+        /* Main Content */
+        #main-content { flex-grow: 1; padding: 30px; overflow-y: auto; height: 100vh; }
+        .card { background: white; padding: 25px; border-radius: 8px; border-top: 5px solid var(--primary-green); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        input, select, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn-action { background: var(--primary-green); color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .hidden { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: var(--light-green); }
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h2>HealthSync</h2>
+    <hr>
+    <button class="nav-btn" onclick="showSection('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="showSection('registration')">Patient Registration</button>
+    <button class="nav-btn" onclick="showSection('lab-results')">Result Encoding</button>
+    <button class="nav-btn" onclick="showSection('appointments')">Appointments</button>
+    <button class="nav-btn" style="margin-top: 50px; background: #c62828;" onclick="logout()">Logout</button>
+</div>
+
+<div id="main-content">
+    <section id="registration" class="section card">
+        <h3>Patient Registration</h3>
+        <form id="regForm">
+            <div class="grid-2">
+                <input type="text" id="pName" placeholder="Full Name" required>
+                <input type="date" id="pDob" required>
+                <select id="pGender">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+                <input type="text" id="pBlood" placeholder="Blood Type">
+                <input type="text" id="pID" placeholder="Patient ID (Unique)">
+                <input type="text" id="pPhilHealth" placeholder="PhilHealth Number">
+            </div>
+            <textarea id="pAllergies" placeholder="Allergies (One per line)"></textarea>
+            <input type="text" id="pEmergency" placeholder="Emergency Contact Name & Phone">
+            
+            <h4>Visit Details</h4>
+            <div class="grid-2">
+                <select id="regSource">
+                    <option value="OPD">OPD</option>
+                    <option value="In-patient">In-patient</option>
+                    <option value="Emergency">Emergency</option>
+                </select>
+                <input type="text" id="pPhysician" placeholder="Attending Physician">
+            </div>
+            <button type="button" class="btn-action" onclick="savePatient()">Register Patient</button>
+        </form>
+    </section>
+
+    <section id="lab-results" class="section card hidden">
+        <h3>Laboratory Result Encoding</h3>
+        <select id="patientSelect" onchange="loadPatientData()">
+            <option value="">Select Patient</option>
+        </select>
+
+        <div id="analyteForm" class="hidden">
+            <h4>Analytes & Results</h4>
+            <div class="grid-2">
+                <input type="text" id="analyteName" placeholder="Analyte (e.g., Glucose)">
+                <input type="text" id="analyteValue" placeholder="Value">
+                <select id="analyteStatus">
+                    <option value="Normal">Normal</option>
+                    <option value="Low">Low</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+            <button class="btn-action" onclick="addAnalyte()">Add to Report</button>
+            
+            <table id="resultTable">
+                <thead><tr><th>Analyte</th><th>Result</th><th>Flag</th></tr></thead>
+                <tbody id="resultBody"></tbody>
+            </table>
+            <br>
+            <button class="btn-action" onclick="generatePDF()">Print PDF Result</button>
+        </div>
+    </section>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
